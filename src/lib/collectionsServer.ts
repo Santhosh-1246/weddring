@@ -1,77 +1,56 @@
-import fs from "fs";
-import path from "path";
+/**
+ * collectionsServer.ts — Server-side collection store.
+ *
+ * Strategy:
+ * - Primary persistence: MongoDB Atlas (works on Vercel and locally).
+ * - In-memory cache: Populated from INITIAL_COLLECTIONS at startup.
+ *   Used as fallback when MongoDB is unavailable.
+ *
+ * NOTE: File-system writes (collectionsStore.json) are intentionally
+ * removed because Vercel's filesystem is read-only at runtime.
+ * Edits made through the UI are persisted to MongoDB via API routes.
+ */
+
 import { CollectionItem } from "@/types/collection";
 import { INITIAL_COLLECTIONS } from "./collectionsData";
 
-const DISK_FILE_PATH = path.join(process.cwd(), "src", "lib", "collectionsStore.json");
-
-function loadCollectionsFromDisk(): CollectionItem[] {
-  try {
-    if (fs.existsSync(DISK_FILE_PATH)) {
-      const raw = fs.readFileSync(DISK_FILE_PATH, "utf-8");
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
-      }
-    }
-  } catch (err) {
-    console.warn("Could not read disk store file, using INITIAL_COLLECTIONS fallback:", err);
-  }
-  return INITIAL_COLLECTIONS;
-}
-
-function saveCollectionsToDisk(data: CollectionItem[]) {
-  try {
-    const dir = path.dirname(DISK_FILE_PATH);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(DISK_FILE_PATH, JSON.stringify(data, null, 2), "utf-8");
-  } catch (err) {
-    console.error("Could not write collections to disk store:", err);
-  }
-}
-
-// Global in-memory dataset synchronized with disk file
-let collectionsStore: CollectionItem[] = loadCollectionsFromDisk();
+// In-memory cache — starts from INITIAL_COLLECTIONS.
+// On Vercel serverless, this resets per cold start, but MongoDB keeps changes permanent.
+let memoryStore: CollectionItem[] = [...INITIAL_COLLECTIONS];
 
 export function getDiskCollections(): CollectionItem[] {
-  collectionsStore = loadCollectionsFromDisk();
-  return collectionsStore;
+  return memoryStore;
 }
 
 export function addDiskCollection(newCol: CollectionItem): CollectionItem {
-  collectionsStore.unshift(newCol);
-  saveCollectionsToDisk(collectionsStore);
+  memoryStore.unshift(newCol);
   return newCol;
 }
 
-export function updateDiskCollection(slug: string, updatedData: Partial<CollectionItem>): CollectionItem | null {
+export function updateDiskCollection(
+  slug: string,
+  updatedData: Partial<CollectionItem>
+): CollectionItem | null {
   const normSlug = slug.toLowerCase();
-  const index = collectionsStore.findIndex(
+  const index = memoryStore.findIndex(
     (c) => c.slug === normSlug || c.id === normSlug
   );
 
   if (index !== -1) {
-    collectionsStore[index] = {
-      ...collectionsStore[index],
+    memoryStore[index] = {
+      ...memoryStore[index],
       ...updatedData,
     };
-    saveCollectionsToDisk(collectionsStore);
-    return collectionsStore[index];
+    return memoryStore[index];
   }
   return null;
 }
 
 export function deleteDiskCollection(slug: string): boolean {
   const normSlug = slug.toLowerCase();
-  const initialLength = collectionsStore.length;
-  collectionsStore = collectionsStore.filter(
+  const initialLength = memoryStore.length;
+  memoryStore = memoryStore.filter(
     (c) => c.slug !== normSlug && c.id !== normSlug
   );
-  if (collectionsStore.length < initialLength) {
-    saveCollectionsToDisk(collectionsStore);
-    return true;
-  }
-  return false;
+  return memoryStore.length < initialLength;
 }
