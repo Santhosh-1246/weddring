@@ -50,7 +50,7 @@ export default function ClientCollectionGrid() {
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-16">
+      <div className="grid grid-cols-2 gap-4 sm:gap-6 md:gap-16">
         {collections.map((item, index) => (
           <motion.div
             key={item.id || item.slug || index}
@@ -64,7 +64,7 @@ export default function ClientCollectionGrid() {
               className="group block overflow-hidden focus:outline-none"
             >
               {/* Card Cover Image */}
-              <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] bg-[#EAE6DF] overflow-hidden rounded-xs">
+              <div className="relative w-full aspect-[3/4] sm:aspect-[4/3] md:aspect-[16/9] bg-[#EAE6DF] overflow-hidden rounded-xs">
                 <Image
                   src={getSafeImageUrl(item.coverImage)}
                   alt={`${item.coupleName} cover photograph`}
@@ -77,16 +77,16 @@ export default function ClientCollectionGrid() {
               </div>
 
               {/* Card Content Metadata */}
-              <div className="pt-5 pb-2 text-center md:text-left flex flex-col items-center md:items-start">
-                <span className="text-[11px] uppercase tracking-[0.25em] text-[#888888] font-medium block mb-1">
+              <div className="pt-2 sm:pt-4 md:pt-5 pb-2 text-center md:text-left flex flex-col items-center md:items-start">
+                <span className="text-[9px] sm:text-[11px] uppercase tracking-[0.15em] sm:tracking-[0.25em] text-[#888888] font-medium block mb-0.5 sm:mb-1">
                   {item.year || "2024"}
                 </span>
 
-                <h2 className="font-playfair text-2xl md:text-3xl text-[#111111] tracking-wide group-hover:opacity-75 transition-opacity">
+                <h2 className="font-playfair text-sm sm:text-xl md:text-3xl text-[#111111] tracking-wide group-hover:opacity-75 transition-opacity leading-tight">
                   {item.coupleName}
                 </h2>
 
-                <p className="text-xs uppercase tracking-[0.15em] text-[#777777] font-light mt-1">
+                <p className="text-[9px] sm:text-xs uppercase tracking-[0.1em] sm:tracking-[0.15em] text-[#777777] font-light mt-0.5 sm:mt-1">
                   {item.category}
                 </p>
               </div>

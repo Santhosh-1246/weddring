@@ -87,7 +87,7 @@ export default function GalleryViewClient({ collection: initialCollection }: Gal
           rows.push(
             <div
               key={`row-[#${currentIndex}-${nextIndex}]`}
-              className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 md:gap-5 w-full my-3 sm:my-4 md:my-5"
+              className="grid grid-cols-2 gap-2 sm:gap-4 md:gap-5 w-full my-3 sm:my-4 md:my-5"
             >
               <GalleryImageCard
                 src={currentSrc}
